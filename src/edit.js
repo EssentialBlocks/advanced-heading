@@ -197,7 +197,7 @@ export default function Edit(props) {
                         />
                         {title2Text && (
                             <>
-                                {!stackedTitle && <>&nbsp;</>}
+                                {stackedTitle ? " " : <>&nbsp;</>}
                                 <RichText
                                     tagName="span"
                                     className="second-title"
@@ -209,7 +209,7 @@ export default function Edit(props) {
                         )}
                         {title3Text && (
                             <>
-                                {!stackedTitle && <>&nbsp;</>}
+                                {stackedTitle ? " " : <>&nbsp;</>}
                                 <RichText
                                     tagName="span"
                                     className="third-title"

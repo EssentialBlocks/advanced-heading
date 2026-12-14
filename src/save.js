@@ -76,7 +76,7 @@ export const TitleParts = ({ titleText, title2Text, title3Text, stacked = false 
         />
         {title2Text && (
             <>
-                {!stacked && <>&nbsp;</>}
+                {stacked ? " " : <>&nbsp;</>}
                 <RichText.Content
                     tagName="span"
                     className="second-title"
@@ -86,7 +86,7 @@ export const TitleParts = ({ titleText, title2Text, title3Text, stacked = false 
         )}
         {title3Text && (
             <>
-                {!stacked && <>&nbsp;</>}
+                {stacked ? " " : <>&nbsp;</>}
                 <RichText.Content
                     tagName="span"
                     className="third-title"

@@ -68,6 +68,10 @@ function create_block_advanced_heading_block_init() {
         // An uncaught Error on `init` white-screens the whole site, so
         // report the missing build in wp-admin and stop registering instead.
         add_action( 'admin_notices', function () {
+            // Only people who can fix it (rebuild or reinstall) see it.
+            if ( ! current_user_can( 'activate_plugins' ) ) {
+                return;
+            }
             echo '<div class="notice notice-error"><p>' . esc_html__(
                 'Advanced Heading: the build files are missing. Run `npm run build` or reinstall the plugin.',
                 'advanced-heading'

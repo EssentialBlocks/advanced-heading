@@ -1,6 +1,7 @@
 import { __ } from "@wordpress/i18n";
 import { useRef } from "@wordpress/element";
 import { BaseControl, Button, ButtonGroup } from "@wordpress/components";
+import { useInstanceId } from "@wordpress/compose";
 
 import { isGradientColor } from "./helpers";
 import GradientEditor, { serializeGradient, DEFAULT_GRADIENT_MODEL } from "./gradient-editor";
@@ -39,14 +40,17 @@ const ColorTypeControl = ({ label, color, onChange }) => {
         );
     };
 
-    const id = `eb-ah-color-type-${label.replace(/\s+/g, "-").toLowerCase()}`;
+    // The same label is used for the first, second and third title, so the id has
+    // to come from the instance, not the label.
+    const id = useInstanceId(ColorTypeControl, "eb-ah-color-type");
 
     return (
         <BaseControl label={label} id={id} className="eb-ah-color-type">
-            <ButtonGroup id={id} className="eb-ah-color-type-buttons">
+            <ButtonGroup className="eb-ah-color-type-buttons" aria-label={label}>
                 <Button
                     isPrimary={!isGradient}
                     isSecondary={isGradient}
+                    aria-pressed={!isGradient}
                     onClick={() => switchTo(false)}
                 >
                     {__("Solid", "advanced-heading")}
@@ -54,6 +58,7 @@ const ColorTypeControl = ({ label, color, onChange }) => {
                 <Button
                     isPrimary={isGradient}
                     isSecondary={!isGradient}
+                    aria-pressed={isGradient}
                     onClick={() => switchTo(true)}
                 >
                     {__("Gradient", "advanced-heading")}

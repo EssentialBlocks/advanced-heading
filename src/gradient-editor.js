@@ -1,4 +1,4 @@
-import { __ } from "@wordpress/i18n";
+import { __, sprintf } from "@wordpress/i18n";
 import { useState } from "@wordpress/element";
 import { Button, ButtonGroup, RangeControl } from "@wordpress/components";
 
@@ -6,7 +6,23 @@ const { ColorControl } = window.EBAdvHeadingControls;
 
 const MIN_STOPS = 2;
 const MAX_STOPS = 5;
-const STOP_NAMES = ["First", "Second", "Third", "Fourth", "Fifth"];
+// Whole strings, so translators can reorder "First" and "Color" for their language.
+const stopColorLabel = (index) =>
+    [
+        __("First Color", "advanced-heading"),
+        __("Second Color", "advanced-heading"),
+        __("Third Color", "advanced-heading"),
+        __("Fourth Color", "advanced-heading"),
+        __("Fifth Color", "advanced-heading"),
+    ][index];
+const stopPositionLabel = (index) =>
+    [
+        __("First Color Position", "advanced-heading"),
+        __("Second Color Position", "advanced-heading"),
+        __("Third Color Position", "advanced-heading"),
+        __("Fourth Color Position", "advanced-heading"),
+        __("Fifth Color Position", "advanced-heading"),
+    ][index];
 const NEW_STOP_COLORS = ["#551ef7", "#ff4fb0", "#ffb86b", "#2dd4bf", "#60a5fa"];
 
 export const DEFAULT_GRADIENT_MODEL = {
@@ -136,7 +152,7 @@ const GradientEditor = ({ value, onChange }) => {
         commit({ stops: remaining.map((stop, i) => ({ ...stop, position: positions[i] })) });
     };
 
-    const stopLabel = (index) => `${STOP_NAMES[index]} ${__("Color", "advanced-heading")}`;
+    const stopLabel = stopColorLabel;
 
     return (
         <div className="eb-ah-gradient-editor">
@@ -153,6 +169,7 @@ const GradientEditor = ({ value, onChange }) => {
                             key={item.value}
                             isPrimary={type === item.value}
                             isSecondary={type !== item.value}
+                            aria-pressed={type === item.value}
                             onClick={() => commit({ type: item.value })}
                         >
                             {item.label}
@@ -179,7 +196,11 @@ const GradientEditor = ({ value, onChange }) => {
                             isLink
                             isDestructive
                             className="eb-ah-gradient-remove"
-                            aria-label={`${__("Remove", "advanced-heading")} ${stopLabel(index)}`}
+                            aria-label={sprintf(
+                                /* translators: %s: gradient stop name, e.g. "First Color". */
+                                __("Remove %s", "advanced-heading"),
+                                stopLabel(index)
+                            )}
                             onClick={() => removeStop(index)}
                         >
                             {"\u00d7"}
@@ -197,7 +218,7 @@ const GradientEditor = ({ value, onChange }) => {
             {stops.map((stop, index) => (
                 <RangeControl
                     key={index}
-                    label={`${STOP_NAMES[index]} ${__("Color Position", "advanced-heading")}`}
+                    label={stopPositionLabel(index)}
                     value={stop.position}
                     min={0}
                     max={100}

@@ -113,9 +113,18 @@ function create_block_advanced_heading_block_init() {
         true
     );
 
+    /**
+     * Font Awesome 5 under this plugin's own handle.
+     *
+     * It was registered as `fontawesome-frontend-css`, a handle shared with the other
+     * Essential Blocks standalone plugins, where `WP_Dependencies::add()` keeps whichever
+     * registration came first. This block's icon picker offers FA5 names, so it needs FA5
+     * whoever won the shared handle -- and when this plugin won it, siblings that need
+     * Font Awesome 6 (Social Share's default `fa-x-twitter`) lost every FA6-only glyph.
+     */
     $fontawesome_css = ADVANCEDHEADING_BLOCK_ADMIN_URL . 'lib/resources/css/font-awesome5.css';
     wp_register_style(
-        'fontawesome-frontend-css',
+        'advanced-heading-fontawesome',
         $fontawesome_css,
         [],
         ADVANCEDHEADING_BLOCK_VERSION
@@ -151,7 +160,7 @@ function create_block_advanced_heading_block_init() {
         'create-block-advancedheading-block-editor-style',
         $style_css,
         [
-            'fontawesome-frontend-css',
+            'advanced-heading-fontawesome',
             'fontpicker-default-theme',
             'fontpicker-material-theme',
             'essential-blocks-animation'
@@ -164,7 +173,7 @@ function create_block_advanced_heading_block_init() {
         'create-block-advancedheading-block-frontend-style',
         $style_css,
         [
-            'fontawesome-frontend-css',
+            'advanced-heading-fontawesome',
             'essential-blocks-animation'
         ],
         ADVANCEDHEADING_BLOCK_VERSION

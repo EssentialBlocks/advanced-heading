@@ -66,28 +66,42 @@ class Advanced_Heading_Helper
                 true
             );
 
-            // Essential Blocks and other standalone blocks define the same globals.
-            // wp_localize_script() would emit `var EssentialBlocksLocalize = {...}` and
-            // replace theirs (Essential Blocks' editor then fails on missing keys), so
-            // only fill in the keys that are not already set.
-            $editor_type = ($pagenow == 'post-new.php' || $pagenow == 'post.php') ? 'edit-post' : 'edit-site';
-            wp_add_inline_script(
-                'advancedheading-block-controls-util',
-                sprintf(
-                    'window.EssentialBlocksLocalize = Object.assign(%1$s, window.EssentialBlocksLocalize || {});' .
-                    'window.eb_conditional_localize = Object.assign(%2$s, window.eb_conditional_localize || {});',
-                    wp_json_encode(array(
-                        'eb_wp_version' => (float) get_bloginfo('version'),
-                        'eb_wp_version_string' => get_bloginfo('version'),
-                        'rest_rootURL' => get_rest_url(),
-                        'fontAwesome' => "true"
-                    )),
-                    wp_json_encode(array(
-                        'editor_type' => $editor_type
-                    ))
-                ),
-                'before'
-            );
+            /**
+             * `AdvancedHeadingLocalize`, not `EssentialBlocksLocalize`.
+             *
+             * This used to merge into a shared `window.EssentialBlocksLocalize` with the
+             * existing keys winning, so the controls bundle read whatever another plugin
+             * had printed (and nothing of its own when that object lacked a key, e.g.
+             * `responsiveBreakpoints` -> `max-width: undefinedpx`). The build now maps the
+             * bundle's free `EssentialBlocksLocalize` / `eb_conditional_localize`
+             * references onto these names (config/localize.js), so dist/modules.js reads
+             * only this object and never touches anyone else's.
+             */
+            wp_localize_script('advancedheading-block-controls-util', 'AdvancedHeadingLocalize', array(
+                'eb_wp_version' => (float) get_bloginfo('version'),
+                // Lossless version for new code: (float) '6.10' is 6.1.
+                'eb_wp_version_string' => get_bloginfo('version'),
+                // supportPanel builds image paths off this; an own-plugin URL beats `undefined`.
+                'eb_plugins_url' => ADVANCEDHEADING_BLOCK_ADMIN_URL,
+                'rest_rootURL' => get_rest_url(),
+                // helpers/apiFetch.js fetches this. No admin_nonce: this plugin answers no
+                // Essential Blocks AJAX action, so such a call should fail closed.
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'fontAwesome' => 'true',
+                // typography-control-v2 hides the Google font list only on the string "false".
+                'googleFont' => 'true',
+                'is_pro_active' => 'false',
+                // StyleComponent builds `@media (max-width: {n}px)` from this.
+                'responsiveBreakpoints' => self::get_responsive_breakpoints(),
+                // ebConditionalRegisterBlockType() destructures `all_blocks`, supportPanel
+                // indexes `all_blocks_default`; both must be objects, never undefined.
+                'all_blocks' => (object) array(),
+                'all_blocks_default' => (object) array(),
+            ));
+
+            wp_localize_script('advancedheading-block-controls-util', 'AdvancedHeadingConditionalLocalize', array(
+                'editor_type' => ($pagenow == 'post-new.php' || $pagenow == 'post.php') ? 'edit-post' : 'edit-site'
+            ));
 
             wp_register_style(
 				'essential-blocks-iconpicker-css',
@@ -106,6 +120,41 @@ class Advanced_Heading_Helper
             );
         }
     }
+    /**
+     * Breakpoints the editor preview builds its media queries from.
+     *
+     * Defaults are 1024 / 767, the values the style handler writes into the
+     * generated frontend stylesheet; a site that customised them in Essential
+     * Blocks' settings gets those instead, so editor and frontend agree.
+     *
+     * @return array{tablet:int,mobile:int}
+     */
+    public static function get_responsive_breakpoints()
+    {
+        $defaults = array('tablet' => 1024, 'mobile' => 767);
+
+        $settings = get_option('eb_settings', array());
+        if (!is_array($settings) || empty($settings['responsiveBreakpoints'])) {
+            return $defaults;
+        }
+
+        $breakpoints = $settings['responsiveBreakpoints'];
+        if (is_string($breakpoints)) {
+            $breakpoints = json_decode(html_entity_decode(stripslashes($breakpoints)), true);
+        }
+        if (!is_array($breakpoints)) {
+            return $defaults;
+        }
+
+        foreach (array('tablet', 'mobile') as $device) {
+            if (isset($breakpoints[$device]) && is_numeric($breakpoints[$device]) && (int) $breakpoints[$device] > 0) {
+                $defaults[$device] = (int) $breakpoints[$device];
+            }
+        }
+
+        return $defaults;
+    }
+
     public static function get_block_register_path($blockname, $blockPath)
     {
         if (version_compare(get_bloginfo('version'), '5.6', '<=')) {

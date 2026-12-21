@@ -162,6 +162,22 @@
 	}
 }
 
+// aria-pressed makes core add `.is-pressed`, which core paints #1e1e1e at a higher
+// specificity than the EB `.is-primary` fill. Keep the EB selected and hover looks.
+.eb-ah-color-type-buttons,
+.eb-ah-gradient-type {
+	.components-button.is-primary.is-pressed {
+		background: #cebeff;
+		color: #551ef7;
+	}
+
+	.components-button.is-primary.is-pressed:hover:not(:disabled),
+	.components-button.is-primary.is-pressed:focus:not(:disabled) {
+		background: #551ef7;
+		color: #fff;
+	}
+}
+
 .eb-ah-gradient-editor {
 	.eb-ah-gradient-type {
 		display: flex;

@@ -2,10 +2,11 @@
 
 /**
  * Plugin Name:     Advanced Heading
+ * Plugin URI:      https://essential-blocks.com/
  * Description:     Create Advanced Heading with Title, Subtitle and Separator Controls
  * Version:         1.2.5
  * Author:          WPDeveloper
- * Author URI:      https://wpdeveloper.net
+ * Author URI:      https://wpdeveloper.com/
  * License:         GPL-3.0-or-later
  * License URI:     https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:     advanced-heading

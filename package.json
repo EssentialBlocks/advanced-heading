@@ -1,6 +1,6 @@
 {
 	"name": "advance-heading",
-	"version": "1.2.3",
+	"version": "1.2.4",
 	"description": "Create Advanced Heading with Title, Subtitle and Separator Controls",
 	"author": "The WordPress Contributors",
 	"license": "GPL-2.0-or-later",
@@ -10,7 +10,8 @@
 	},
 	"scripts": {
 		"start": "wp-scripts start",
-		"build": "wp-scripts build",
+		"build": "wp-scripts build && npm run build:controls",
+		"build:controls": "cd controls && ./node_modules/.bin/wp-scripts build --config ../config/modules.webpack.config.js",
 		"packages-update": "wp-scripts packages-update"
 	},
 	"devDependencies": {

@@ -3,7 +3,7 @@
 /**
  * Plugin Name:     Advanced Heading
  * Description:     Create Advanced Heading with Title, Subtitle and Separator Controls
- * Version:         1.2.3
+ * Version:         1.2.4
  * Author:          WPDeveloper
  * Author URI:      https://wpdeveloper.net
  * License:         GPL-3.0-or-later
@@ -54,7 +54,7 @@ unset( $advanced_heading_style_handler );
 
 function create_block_advanced_heading_block_init() {
     if ( ! defined( 'ADVANCEDHEADING_BLOCK_VERSION' ) ) {
-        define( 'ADVANCEDHEADING_BLOCK_VERSION', "1.2.3" );
+        define( 'ADVANCEDHEADING_BLOCK_VERSION', "1.2.4" );
     }
     if ( ! defined( 'ADVANCEDHEADING_BLOCK_ADMIN_URL' ) ) {
         define( 'ADVANCEDHEADING_BLOCK_ADMIN_URL', plugin_dir_url( __FILE__ ) );
@@ -65,9 +65,19 @@ function create_block_advanced_heading_block_init() {
 
     $script_asset_path = ADVANCEDHEADING_BLOCK_ADMIN_PATH . "/dist/index.asset.php";
     if ( ! file_exists( $script_asset_path ) ) {
-        throw new Error(
-            'You need to run `npm start` or `npm run build` for the "block/testimonial" block first.'
-        );
+        // An uncaught Error on `init` white-screens the whole site, so
+        // report the missing build in wp-admin and stop registering instead.
+        add_action( 'admin_notices', function () {
+            // Only people who can fix it (rebuild or reinstall) see it.
+            if ( ! current_user_can( 'activate_plugins' ) ) {
+                return;
+            }
+            echo '<div class="notice notice-error"><p>' . esc_html__(
+                'Advanced Heading: the build files are missing. Run `npm run build` or reinstall the plugin.',
+                'advanced-heading'
+            ) . '</p></div>';
+        } );
+        return;
     }
     $index_js     = ADVANCEDHEADING_BLOCK_ADMIN_URL . 'dist/index.js';
     $script_asset = require $script_asset_path;
@@ -103,9 +113,18 @@ function create_block_advanced_heading_block_init() {
         true
     );
 
+    /**
+     * Font Awesome 5 under this plugin's own handle.
+     *
+     * It was registered as `fontawesome-frontend-css`, a handle shared with the other
+     * Essential Blocks standalone plugins, where `WP_Dependencies::add()` keeps whichever
+     * registration came first. This block's icon picker offers FA5 names, so it needs FA5
+     * whoever won the shared handle -- and when this plugin won it, siblings that need
+     * Font Awesome 6 (Social Share's default `fa-x-twitter`) lost every FA6-only glyph.
+     */
     $fontawesome_css = ADVANCEDHEADING_BLOCK_ADMIN_URL . 'lib/resources/css/font-awesome5.css';
     wp_register_style(
-        'fontawesome-frontend-css',
+        'advanced-heading-fontawesome',
         $fontawesome_css,
         [],
         ADVANCEDHEADING_BLOCK_VERSION
@@ -141,7 +160,7 @@ function create_block_advanced_heading_block_init() {
         'create-block-advancedheading-block-editor-style',
         $style_css,
         [
-            'fontawesome-frontend-css',
+            'advanced-heading-fontawesome',
             'fontpicker-default-theme',
             'fontpicker-material-theme',
             'essential-blocks-animation'
@@ -154,7 +173,7 @@ function create_block_advanced_heading_block_init() {
         'create-block-advancedheading-block-frontend-style',
         $style_css,
         [
-            'fontawesome-frontend-css',
+            'advanced-heading-fontawesome',
             'essential-blocks-animation'
         ],
         ADVANCEDHEADING_BLOCK_VERSION

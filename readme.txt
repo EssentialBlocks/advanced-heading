@@ -94,7 +94,7 @@ To avoid the request, keep the heading typography on Default or a font your them
 
 == Changelog ==
 
-= 1.2.4 - 17/12/2026 =
+= 1.2.4 - 22/12/2026 =
 * Added: Stacked Titles option for first, second & third title
 * Added: Solid & gradient color option for title text
 * Fixed: Fatal error when build files are missing
